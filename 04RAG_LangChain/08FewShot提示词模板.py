@@ -19,7 +19,7 @@ few_shot_template = FewShotPromptTemplate(
     input_variables=['input_word']        # 声明在前缀或后缀中所需要注入的变量名
 )
 
-prompt_text = few_shot_template.invoke(input={"input_word": "左"}).to_string()
+prompt_text = few_shot_template.invoke(input={"input_word": "左"}).to_string()#注入inputword
 print(prompt_text)
 
 # 迁移为 ChatOpenAI（阿里云百炼兼容模式）
