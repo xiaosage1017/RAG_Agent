@@ -1,10 +1,10 @@
 # 学习者画像
 
-**当前阶段：** 零基础入门；截至 2026-12-27，已跟练 OpenAI SDK、Few-shot 和 LangChain 基础组件。
+**当前阶段：** 零基础入门；截至 2026-12-29，已跟练 OpenAI SDK、Few-shot、LangChain 基础组件、输出解析器与多步链（部分代码待验证）。
 
 ## 当前技能
 
-以下根据 [2026-12-26 学习日报](notes/daily_md/2026-12-26.md)、[2026-12-27 学习日报](notes/daily_md/2026-12-27.md)和两日 Python 练习代码（以代码为准）整理，只表示已经跟练过，不代表已验证能独立完成。
+以下根据 [2026-12-26 学习日报](notes/daily_md/2026-12-26.md)、[2026-12-27 学习日报](notes/daily_md/2026-12-27.md)、[2026-12-29 学习日报](notes/daily_md/2026-12-29.md)和对应 Python 练习代码（以代码为准）整理，只表示已经跟练过，不代表已验证能独立完成。
 
 ### OpenAI SDK 与提示词
 
@@ -29,4 +29,11 @@
 - **LangChain 链式调用：** 用 `chat_prompt_template | model` 把模板与模型串成链，`type(chain)` 为 `RunnableSequence`；`chain.invoke({"history": history_data})` 返回 `AIMessage`，其 `.content` 为正文字符串。见 [Chain 的基础使用](04RAG_LangChain/11chaind的基础使用.py)。
 - **Python `|` 运算符重载（扩展理解）：** 在自定义类中重写 `__or__`，让 `a | b | c` 能链式组合；第一次 `a | b` 返回的 `MySequence` 也重写 `__or__`，追加新对象后返回自身。借此理解 LangChain 管道符背后的 Python 机制。见 [Python 或运算符重写](<04RAG_LangChain/12[扩展]python或运算符重写.py>)。
 
-**当前边界：** 以上是组件级跟练；现有文档和代码里还没有向量数据库、完整 RAG 检索链、工具调用或 Agent 的实践证据。
+### 输出解析器与多步链（2026-12-29）
+
+- **StrOutputParser：** 用 `StrOutputParser()` 把 `AIMessage` 的文本内容转成普通字符串，并作为组件接入链尾；练习中链写作 `prompt_template | model | model | parser`，`model` 重复两次，是否为笔误待确认。见 [StrOutputParser 练习](04RAG_LangChain/13strOutputPaser解析器.py)。
+- **JsonOutputParser：** 用 `JsonOutputParser()` 解析模型返回的合法 JSON；对比未加解析器的 `AIMessage` 与加解析器后的 JSON 结果，用于后续模板取变量。见 [JsonOutputParser 练习](04RAG_LangChain/14JsonOutputPaser解析器.py)。
+- **多段链与流式调用：** 将两个 `PromptTemplate`、多次模型调用和 `JsonOutputParser`、`StrOutputParser` 串成 `first_prompt | model | json_parser | second_prompt | model | str_parser`，用 `invoke()` 取最终字符串，并写了 `chain.stream()` 逐块打印。见 [JsonOutputParser 练习](04RAG_LangChain/14JsonOutputPaser解析器.py)。
+- **RunnableLambda（尝试，待验证）：** 用 `RunnableLambda` 包装 `lambda`，把 `AIMessage.content` 转成 `{"name": ...}` 传给第二个提示词；但练习中 `chain.stream` 传入 `tname`，模板需要 `lastname`，代码尚未跑通。它只是普通函数接入链，不等于 Tool Calling。见 [自定义函数加入 chain](04RAG_LangChain/15自定义函数加入chain.py)。
+
+**当前边界：** 以上是组件级跟练；`RunnableLambda` 不是工具调用，现有文档和代码里还没有向量数据库、完整 RAG 检索链、Tool Calling 或 Agent 的实践证据，也没有可验证的项目评测结果。
